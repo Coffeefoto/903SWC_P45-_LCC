@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#121212">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Hasselblad 903 SWC — EV & LCC 雙模式曝光計算器</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for precision technical readouts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        hassel: {
+                            black: '#121212',
+                            card: '#1E1E1E',
+                            surface: '#26282C',
+                            border: '#34373E',
+                            chrome: '#B0B7C3',
+                            orange: '#FF6B00',
+                            red: '#E53935',
+                            amber: '#FBBF24',
+                            green: '#10B981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #121212;
+            color: #F3F4F6;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        button, input[type="range"] {
+            touch-action: manipulation;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1E1E1E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #34373E;
+            border-radius: 9999px;
+        }
+        /* Custom range slider for tactile feel */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #34373E;
+            height: 8px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -8px;
+            background-color: #FF6B00;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-hassel-orange selection:text-white pb-24 lg:pb-6">
+
+    <!-- Top Header: Hasselblad V-System Inspired Bar + View Mode Switcher -->
+    <header class="border-b border-hassel-border bg-hassel-card/95 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand Title -->
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-lg bg-hassel-surface border border-hassel-border flex items-center justify-center shadow-inner shrink-0">
+                    <svg class="w-5 h-5 text-hassel-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 3l4.5 7.8M20.5 9l-8.5 1.5M18 19.5L11.5 13M6 19.5l3.5-8M3.5 9l8.5 1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-sm sm:text-lg font-bold tracking-wide text-white">HASSELBLAD 903 SWC</h1>
+                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-hassel-surface border border-hassel-border text-hassel-chrome">Biogon 38mm f/4.5 · P45+</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Phase One P45+ (39MP CCD) · EV 與 LCC 快門計算器</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: View Mode Switcher + Reset -->
+            <div class="flex items-center space-x-2">
+                <!-- Dual-Mode View Switcher (Auto / Mobile Handset / Desktop Workstation) -->
+                <div class="flex items-center bg-hassel-black p-1 rounded-xl border border-hassel-border text-[11px] sm:text-xs" role="group" aria-label="介面模式切換">
+                    <button type="button" data-view="auto" class="view-mode-btn min-h-[34px] px-2 sm:px-2.5 py-1 rounded-lg font-medium transition bg-hassel-surface text-white shadow">
+                        自動適應
+                    </button>
+                    <button type="button" data-view="mobile" class="view-mode-btn min-h-[34px] px-2 sm:px-2.5 py-1 rounded-lg font-medium transition text-gray-400 hover:text-white flex items-center space-x-1">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <rect x="7" y="2" width="10" height="20" rx="2" stroke-width="2"/>
+                            <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>手機單手</span>
+                    </button>
+                    <button type="button" data-view="desktop" class="view-mode-btn min-h-[34px] px-2 sm:px-2.5 py-1 rounded-lg font-medium transition text-gray-400 hover:text-white flex items-center space-x-1">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/>
+                            <path d="M8 21h8M12 17v4" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>桌面雙欄</span>
+                    </button>
+                </div>
+
+                <button id="resetBtn" class="min-h-[36px] text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-xl bg-hassel-surface hover:bg-hassel-border text-gray-300 border border-hassel-border transition active:scale-95">
+                    重設
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container (Dynamically controlled by Dual-Mode View Switcher) -->
+    <main id="appLayoutContainer" class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 flex-grow transition-all duration-200">
+        
+        <div id="mainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT COLUMN: Input Controls (Normal Shot & LCC Boost) -->
+            <div id="leftColumn" class="lg:col-span-7 space-y-5">
+
+                <!-- SECTION 1: Original Exposure Settings (現場正確曝光參數) -->
+                <section class="bg-hassel-card border border-hassel-border rounded-2xl p-4 sm:p-5 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-hassel-chrome"></span>
+                            <h2 class="text-sm sm:text-base font-semibold text-white tracking-wide">1. 現場拍攝參數 (Normal Shot)</h2>
+                        </div>
+                        
+                        <!-- Step Increment Toggle (Full / 1/2 / 1/3 Stop) -->
+                        <div class="flex items-center bg-hassel-black p-1 rounded-xl border border-hassel-border text-xs">
+                            <button type="button" data-step="1" class="step-btn min-h-[36px] px-2.5 py-1 rounded-lg font-medium transition bg-hassel-surface text-white shadow">整級</button>
+                            <button type="button" data-step="0.5" class="step-btn min-h-[36px] px-2.5 py-1 rounded-lg font-medium transition text-gray-400 hover:text-white">1/2 級</button>
+                            <button type="button" data-step="0.3333" class="step-btn min-h-[36px] px-2.5 py-1 rounded-lg font-medium transition text-gray-400 hover:text-white">1/3 級</button>
+                        </div>
+                    </div>
+
+                    <!-- Aperture Selector with Glove-Friendly +/- Step Buttons -->
+                    <div id="apertureControlBlock" class="mb-5">
+                        <div id="apertureHeaderRow" class="flex justify-between items-center mb-2.5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider">光圈 Aperture</label>
+                                <span class="text-[11px] text-gray-500">Biogon 38mm f/4.5 – f/22</span>
+                            </div>
+                            <div id="apertureStepperGroup" class="flex items-center space-x-2">
+                                <button type="button" id="aperturePrevBtn" aria-label="開大一級光圈" class="w-11 h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-lg font-bold flex items-center justify-center active:scale-95 transition">−</button>
+                                <span id="selectedApertureBadge" class="min-w-[68px] text-center font-mono text-base sm:text-lg font-bold text-hassel-orange bg-hassel-black px-2.5 py-1.5 rounded-xl border border-hassel-border">f/8</span>
+                                <button type="button" id="apertureNextBtn" aria-label="縮小一級光圈" class="w-11 h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-lg font-bold flex items-center justify-center active:scale-95 transition">+</button>
+                            </div>
+                        </div>
+                        <div id="apertureGrid" class="hidden lg:grid grid-cols-3 sm:grid-cols-6 gap-2">
+                            <!-- Populated by JS (Desktop only) -->
+                        </div>
+                    </div>
+
+                    <!-- Shutter Speed Selector with Glove-Friendly +/- Step Buttons -->
+                    <div id="shutterControlBlock" class="mb-5">
+                        <div id="shutterHeaderRow" class="flex justify-between items-center mb-2.5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider">快門 Shutter</label>
+                                <span id="shutterSubLabel" class="text-[11px] text-gray-500">Prontor-CF 鏡間機械 / B 門</span>
+                            </div>
+                            <div id="shutterStepperGroup" class="flex items-center space-x-2">
+                                <button type="button" id="shutterPrevBtn" aria-label="加快一級快門" class="w-11 h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-lg font-bold flex items-center justify-center active:scale-95 transition">−</button>
+                                <span id="selectedShutterBadge" class="min-w-[82px] text-center font-mono text-base sm:text-lg font-bold text-hassel-orange bg-hassel-black px-2.5 py-1.5 rounded-xl border border-hassel-border">1/60s</span>
+                                <button type="button" id="shutterNextBtn" aria-label="減慢一級快門" class="w-11 h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-lg font-bold flex items-center justify-center active:scale-95 transition">+</button>
+                            </div>
+                        </div>
+                        <div id="shutterGrid" class="hidden lg:grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-56 overflow-y-auto pr-1">
+                            <!-- Populated by JS (Desktop only) -->
+                        </div>
+                    </div>
+
+                    <!-- ISO Selector (Phase One P45+ Native ISO 50–800 with +/- Step Buttons) -->
+                    <div id="isoControlBlock">
+                        <div id="isoHeaderRow" class="flex justify-between items-center mb-2.5">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider">感光度 ISO (P45+)</label>
+                                <span class="text-[11px] text-gray-500">39MP CCD · ISO 50–800</span>
+                            </div>
+                            <div id="isoStepperGroup" class="flex items-center space-x-2">
+                                <button type="button" id="isoPrevBtn" aria-label="降低一級 ISO" class="w-11 h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-lg font-bold flex items-center justify-center active:scale-95 transition">−</button>
+                                <span id="selectedIsoBadge" class="min-w-[82px] text-center font-mono text-base sm:text-lg font-bold text-white bg-hassel-black px-2.5 py-1.5 rounded-xl border border-hassel-border">ISO 50</span>
+                                <button type="button" id="isoNextBtn" aria-label="提高一級 ISO" class="w-11 h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-lg font-bold flex items-center justify-center active:scale-95 transition">+</button>
+                            </div>
+                        </div>
+                        <div id="isoGrid" class="hidden lg:grid grid-cols-5 gap-2">
+                            <!-- Populated by JS (Desktop only) -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: LCC Compensation Settings (LCC 校準白板補償設定) -->
+                <section class="bg-hassel-card border border-hassel-border rounded-2xl p-4 sm:p-5 shadow-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-hassel-orange"></span>
+                            <h2 class="text-sm sm:text-base font-semibold text-white tracking-wide">2. LCC 校準曝光補償 (LCC Boost)</h2>
+                        </div>
+                        <span id="lccOffsetBadge" class="font-mono text-sm font-bold px-2.5 py-1 rounded-lg bg-hassel-orange/15 text-hassel-orange border border-hassel-orange/30">+2.0 EV</span>
+                    </div>
+
+                    <p class="text-xs text-gray-400 mb-4 leading-relaxed">
+                        蓋上乳白色 LCC 校準板會減光約 1.5–2 級；為確保數碼機背直方圖落在中高光區間，Phase One / Hasselblad 官方建議增加 <strong class="text-gray-200">+2.0 EV</strong> 曝光量。
+                    </p>
+
+                    <!-- Preset Buttons (Touch >= 48px height) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                        <button type="button" data-lcc="1.5" class="lcc-preset-btn min-h-[52px] p-2.5 rounded-xl border border-hassel-border bg-hassel-surface text-left transition hover:border-gray-500 active:scale-95">
+                            <div class="font-mono text-sm font-bold text-white">+1.5 EV</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">薄板 / 強光微調</div>
+                        </button>
+                        <button type="button" data-lcc="2.0" class="lcc-preset-btn min-h-[52px] p-2.5 rounded-xl border-2 border-hassel-orange bg-hassel-orange/10 text-left transition active:scale-95">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-sm font-bold text-hassel-orange">+2.0 EV</span>
+                                <span class="text-[10px] px-1.5 py-0.5 bg-hassel-orange text-black font-bold rounded">推薦</span>
+                            </div>
+                            <div class="text-[11px] text-gray-300 mt-0.5">標準 LCC 白板</div>
+                        </button>
+                        <button type="button" data-lcc="2.5" class="lcc-preset-btn min-h-[52px] p-2.5 rounded-xl border border-hassel-border bg-hassel-surface text-left transition hover:border-gray-500 active:scale-95">
+                            <div class="font-mono text-sm font-bold text-white">+2.5 EV</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">厚身乳白板</div>
+                        </button>
+                        <button type="button" data-lcc="3.0" class="lcc-preset-btn min-h-[52px] p-2.5 rounded-xl border border-hassel-border bg-hassel-surface text-left transition hover:border-gray-500 active:scale-95">
+                            <div class="font-mono text-sm font-bold text-white">+3.0 EV</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">低透光校準板</div>
+                        </button>
+                    </div>
+
+                    <!-- Custom Fine-tune Slider -->
+                    <div class="bg-hassel-black/70 border border-hassel-border rounded-xl p-3.5">
+                        <div class="flex justify-between items-center text-xs mb-2.5">
+                            <span class="text-gray-400">自訂補償微調 (Custom EV Offset)</span>
+                            <span id="sliderValueText" class="font-mono text-gray-200 font-semibold">+2.0 EV (4.0× 進光量)</span>
+                        </div>
+                        <input id="lccSlider" type="range" min="0.5" max="4.0" step="0.1" value="2.0" class="w-full py-2">
+                        <div class="flex justify-between text-[10px] font-mono text-gray-500 mt-1">
+                            <span>+0.5 EV</span>
+                            <span>+1.0</span>
+                            <span>+2.0 (Std)</span>
+                            <span>+3.0</span>
+                            <span>+4.0 EV</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN: EV Scale Readout, LCC Result, Bulb Timer & Checklist -->
+            <div id="rightColumn" class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+
+                <!-- SECTION 3: Real-Time EV Readout (Hasselblad Red EV Scale Display) -->
+                <section class="bg-gradient-to-br from-hassel-card to-hassel-surface border border-hassel-border rounded-2xl p-4 sm:p-5 shadow-lg">
+                    <div class="grid grid-cols-2 gap-4 items-center">
+                        <div>
+                            <span class="block text-[11px] font-medium text-gray-400 uppercase tracking-wider">當前環境 EV (@ ISO)</span>
+                            <div class="flex items-baseline space-x-1.5 mt-1">
+                                <span class="text-sm font-mono font-bold text-hassel-red">EV</span>
+                                <span id="evCurrentDisplay" class="text-3xl sm:text-4xl font-mono font-bold text-white tracking-tight">12.0</span>
+                            </div>
+                        </div>
+
+                        <div class="border-l border-hassel-border pl-4">
+                            <span class="block text-[11px] font-medium text-gray-400 uppercase tracking-wider">標準基準 (EV₁₀₀)</span>
+                            <div class="flex items-baseline space-x-1.5 mt-1">
+                                <span class="text-xs font-mono text-gray-400">EV₁₀₀</span>
+                                <span id="ev100Display" class="text-2xl sm:text-3xl font-mono font-semibold text-gray-200">12.0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-hassel-border/80 flex items-center justify-between text-xs">
+                        <span class="text-gray-400">Prontor-CF 鏡身紅字刻度：</span>
+                        <span id="hasselScaleNote" class="font-mono font-bold text-hassel-red bg-hassel-red/10 border border-hassel-red/30 px-2 py-0.5 rounded">EV 12</span>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: Output Result (LCC 參考張建議設定 + B門計時器) -->
+                <section id="lccResultSection" class="bg-hassel-card border-2 border-hassel-orange/70 rounded-2xl p-4 sm:p-5 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-hassel-orange to-transparent"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="text-base font-bold text-white">3. LCC 參考張設定</h2>
+                        <span id="newTargetEvBadge" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-hassel-surface border border-hassel-border text-hassel-amber">
+                            LCC 目標 EV: 10.0
+                        </span>
+                    </div>
+
+                    <!-- Fixed Aperture Reminder Banner -->
+                    <div class="bg-hassel-surface/90 border border-hassel-border rounded-xl p-3 mb-3 flex items-center justify-between">
+                        <div>
+                            <span class="block text-[11px] text-gray-400">光圈 Aperture (必須保持不變)</span>
+                            <span class="text-[11px] text-emerald-400">鎖定光圈確保邊角暗角與色偏一致</span>
+                        </div>
+                        <span id="outAperture" class="text-2xl font-mono font-bold text-white bg-hassel-black px-3 py-1 rounded-lg border border-hassel-border">f/8</span>
+                    </div>
+
+                    <!-- Hero Shutter Output Box -->
+                    <div class="bg-hassel-black border border-hassel-orange/50 rounded-xl p-4 shadow-inner mb-3">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-semibold text-hassel-orange uppercase tracking-wider">903 SWC 建議快門</span>
+                            <span id="shutterDeltaBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                精準匹配 (0.0 EV)
+                            </span>
+                        </div>
+                        
+                        <div class="my-2 flex items-baseline justify-between gap-2">
+                            <div>
+                                <span id="outNearestShutter" class="text-4xl sm:text-5xl font-mono font-bold text-white tracking-tight">1/15s</span>
+                                <span id="outShutterType" class="block sm:inline sm:ml-2 mt-1 sm:mt-0 text-xs text-emerald-400">鏡間機械快門</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-[11px] text-gray-400">理論精確值</span>
+                                <span id="outExactShutter" class="font-mono text-sm font-semibold text-hassel-amber">1/15s (0.067s)</span>
+                            </div>
+                        </div>
+
+                        <!-- Bulb Warning & Built-in B-Bulb Countdown Timer -->
+                        <div id="bulbWarningBox" class="hidden mt-3 pt-3 border-t border-hassel-border space-y-3">
+                            <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-start space-x-2">
+                                <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <span id="bulbWarningText">超過 1 秒需將鏡身轉至 <strong>B 門</strong> 並使用快門線計時（或使用數碼機背電子快門 ES）。</span>
+                            </div>
+
+                            <!-- Interactive B-Bulb Timer Widget -->
+                            <div class="bg-hassel-surface border border-hassel-border rounded-xl p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-white flex items-center space-x-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-hassel-red animate-pulse"></span>
+                                        <span>B 門快門線倒數計時器</span>
+                                    </span>
+                                    <span id="timerReadout" class="font-mono text-lg font-bold text-hassel-amber">2.0s</span>
+                                </div>
+                                <!-- Progress Bar -->
+                                <div class="w-full h-2 bg-hassel-black rounded-full overflow-hidden mb-3">
+                                    <div id="timerProgressBar" class="h-full bg-hassel-orange transition-all duration-75" style="width: 100%"></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="startTimerBtn" class="min-h-[44px] rounded-xl bg-hassel-orange hover:bg-orange-500 text-black font-bold text-xs sm:text-sm transition active:scale-95">
+                                        啟動倒數計時
+                                    </button>
+                                    <button type="button" id="resetTimerBtn" class="min-h-[44px] rounded-xl bg-hassel-black hover:bg-hassel-border text-gray-300 border border-hassel-border font-medium text-xs sm:text-sm transition active:scale-95">
+                                        重設秒數
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Copy Summary Button -->
+                    <button id="copySummaryBtn" class="w-full min-h-[44px] flex items-center justify-center space-x-2 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl bg-hassel-surface hover:bg-hassel-border text-white border border-hassel-border transition active:scale-95">
+                        <svg class="w-4 h-4 text-hassel-orange" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span>複製實拍與 LCC 參數筆記</span>
+                    </button>
+                </section>
+
+                <!-- SECTION 5: Collapsible Field Checklist for 903 SWC LCC -->
+                <section class="bg-hassel-card border border-hassel-border rounded-2xl overflow-hidden">
+                    <button id="toggleChecklistBtn" type="button" class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between text-left hover:bg-hassel-surface/50 transition">
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-hassel-orange shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span class="text-xs sm:text-sm font-semibold text-gray-200">903 SWC 拍攝 LCC 現場備忘</span>
+                        </div>
+                        <svg id="checklistChevron" class="w-4 h-4 text-gray-400 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div id="checklistContent" class="hidden px-4 pb-4 pt-2 border-t border-hassel-border text-xs text-gray-300 space-y-2.5 leading-relaxed">
+                        <div class="flex items-start space-x-2">
+                        <span class="font-mono text-hassel-orange font-bold">01.</span>
+                        <p><strong class="text-white">鎖定光圈與對焦環（P45+ 49.1×36.8mm 大片幅）：</strong>P45+ 感應器面積接近完整 645 畫幅，Biogon 38mm f/4.5 在邊角會產生明顯色彩串擾（Color Cast）與邊角失光，LCC 必須與實拍採用完全相同的光圈與對焦距離。</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="font-mono text-hassel-orange font-bold">02.</span>
+                        <p><strong class="text-white">平貼 LCC 白板並避免陰影：</strong>將 Phase One 乳白色校準板緊貼 B60 濾鏡環或遮光罩前端，確保手指或三腳架陰影不會落入畫面範圍。</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="font-mono text-hassel-orange font-bold">03.</span>
+                        <p><strong class="text-white">P45+ 長曝光與 1s 機械快門上限：</strong>903 SWC 鏡身最慢機械快門為 <span class="font-mono text-hassel-amber">1s</span>；慢於 1 秒需將鏡身轉至 <span class="font-mono text-hassel-amber">B 門</span> 配合快門線計時（P45+ 支援長達 1 小時長曝，無電子快門模式）。</p>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <span class="font-mono text-hassel-orange font-bold">04.</span>
+                        <p><strong class="text-white">檢查 P45+ 機背直方圖：</strong>拍攝 LCC 後放大檢視，確認波峰落在直方圖右半邊（約 75%–85% 亮度），且 R/G/B 三色均無高光溢出裁切。</p>
+                    </div>
+                </div>
+            </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Sticky Mobile Bottom Bar (Visible on Mobile or when "手機單手模式" is forced) -->
+    <div id="stickyMobileBar" class="fixed bottom-0 inset-x-0 z-40 bg-hassel-card/95 backdrop-blur-md border-t-2 border-hassel-orange px-3 py-2.5 shadow-2xl lg:hidden">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <!-- Current EV -->
+            <div class="bg-hassel-black px-2.5 py-1.5 rounded-xl border border-hassel-border">
+                <span class="block text-[10px] text-gray-400 leading-none">現場 EV</span>
+                <span id="mobileBarEv" class="font-mono text-base font-bold text-hassel-red">EV 12.0</span>
+            </div>
+
+            <!-- LCC Target Shutter & Aperture -->
+            <div class="flex-grow bg-hassel-black px-3 py-1.5 rounded-xl border border-hassel-orange/40 flex items-center justify-between">
+                <div>
+                    <span class="block text-[10px] text-hassel-orange font-semibold leading-none">LCC 建議設定 (<span id="mobileBarBoost">+2.0 EV</span>)</span>
+                    <div class="flex items-baseline space-x-2 mt-0.5">
+                        <span id="mobileBarAperture" class="font-mono text-sm font-bold text-gray-300">f/8</span>
+                        <span class="text-gray-600">|</span>
+                        <span id="mobileBarShutter" class="font-mono text-lg font-bold text-white">1/15s</span>
+                    </div>
+                </div>
+                <button type="button" id="scrollToResultBtn" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-hassel-orange text-black font-bold text-xs active:scale-95 transition">
+                    詳情
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 py-4 text-center text-[11px] text-gray-500 border-t border-hassel-border/50 mt-4">
+        專為 Hasselblad 903 SWC (Biogon T* 38mm f/4.5) + Phase One P45+ 數碼機背設計 · 桌面 / 手機雙模式
+    </footer>
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-hassel-surface border border-hassel-orange text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        已複製 LCC 拍攝參數到剪貼簿
+    </div>
+
+    <script>
+        /**
+         * Hasselblad 903 SWC EV & LCC Exposure Calculator Logic
+         * Tailored for Carl Zeiss Biogon 38mm f/4.5 + Prontor-CF Leaf Shutter
+         * Includes Desktop/Mobile Dual-Mode Switcher & B-Bulb Countdown Timer
+         */
+
+        // --- 1. Data Definitions ---
+
+        const APERTURE_DATA = {
+            1: [
+                { label: 'f/4.5', n: 4.5, isHalf: true },
+                { label: 'f/5.6', n: 5.65685 },
+                { label: 'f/8',   n: 8 },
+                { label: 'f/11',  n: 11.3137 },
+                { label: 'f/16',  n: 16 },
+                { label: 'f/22',  n: 22.6274 }
+            ],
+            0.5: [
+                { label: 'f/4.5', n: 4.5 },
+                { label: 'f/5.6', n: 5.65685 },
+                { label: 'f/6.7', n: 6.72717 },
+                { label: 'f/8',   n: 8 },
+                { label: 'f/9.5', n: 9.51365 },
+                { label: 'f/11',  n: 11.3137 },
+                { label: 'f/13',  n: 13.4543 },
+                { label: 'f/16',  n: 16 },
+                { label: 'f/19',  n: 19.0273 },
+                { label: 'f/22',  n: 22.6274 }
+            ],
+            0.3333: [
+                { label: 'f/4.5', n: 4.5 },
+                { label: 'f/5.0', n: 5.03968 },
+                { label: 'f/5.6', n: 5.65685 },
+                { label: 'f/6.3', n: 6.3496 },
+                { label: 'f/7.1', n: 7.12719 },
+                { label: 'f/8',   n: 8 },
+                { label: 'f/9',   n: 8.97969 },
+                { label: 'f/10',  n: 10.0794 },
+                { label: 'f/11',  n: 11.3137 },
+                { label: 'f/13',  n: 12.6992 },
+                { label: 'f/14',  n: 14.2544 },
+                { label: 'f/16',  n: 16 },
+                { label: 'f/18',  n: 17.9594 },
+                { label: 'f/20',  n: 20.1587 },
+                { label: 'f/22',  n: 22.6274 }
+            ]
+        };
+
+        // Full-Stop Shutter Speeds (Prontor-CF mechanical 1/500s to 1s + Bulb/ES up to 60s)
+        const SHUTTER_FULL = [
+            { label: '1/500s', t: 1/512, mech: true },
+            { label: '1/250s', t: 1/256, mech: true },
+            { label: '1/125s', t: 1/128, mech: true },
+            { label: '1/60s',  t: 1/64,  mech: true },
+            { label: '1/30s',  t: 1/32,  mech: true },
+            { label: '1/15s',  t: 1/16,  mech: true },
+            { label: '1/8s',   t: 1/8,   mech: true },
+            { label: '1/4s',   t: 1/4,   mech: true },
+            { label: '1/2s',   t: 1/2,   mech: true },
+            { label: '1s',     t: 1,     mech: true },
+            { label: '2s',     t: 2,     mech: false },
+            { label: '4s',     t: 4,     mech: false },
+            { label: '8s',     t: 8,     mech: false },
+            { label: '15s',    t: 16,    mech: false },
+            { label: '30s',    t: 32,    mech: false },
+            { label: '60s',    t: 64,    mech: false }
+        ];
+
+        const SHUTTER_HALF = [
+            { label: '1/500s', t: 1/512, mech: true },
+            { label: '1/350s', t: Math.pow(2, -8.5), mech: false },
+            { label: '1/250s', t: 1/256, mech: true },
+            { label: '1/180s', t: Math.pow(2, -7.5), mech: false },
+            { label: '1/125s', t: 1/128, mech: true },
+            { label: '1/90s',  t: Math.pow(2, -6.5), mech: false },
+            { label: '1/60s',  t: 1/64,  mech: true },
+            { label: '1/45s',  t: Math.pow(2, -5.5), mech: false },
+            { label: '1/30s',  t: 1/32,  mech: true },
+            { label: '1/20s',  t: Math.pow(2, -4.5), mech: false },
+            { label: '1/15s',  t: 1/16,  mech: true },
+            { label: '1/10s',  t: Math.pow(2, -3.5), mech: false },
+            { label: '1/8s',   t: 1/8,   mech: true },
+            { label: '1/6s',   t: Math.pow(2, -2.5), mech: false },
+            { label: '1/4s',   t: 1/4,   mech: true },
+            { label: '0.3s',   t: Math.pow(2, -1.5), mech: false },
+            { label: '1/2s',   t: 1/2,   mech: true },
+            { label: '0.7s',   t: Math.pow(2, -0.5), mech: false },
+            { label: '1s',     t: 1,     mech: true },
+            { label: '1.5s',   t: Math.pow(2, 0.5), mech: false },
+            { label: '2s',     t: 2,     mech: false },
+            { label: '3s',     t: Math.pow(2, 1.5), mech: false },
+            { label: '4s',     t: 4,     mech: false },
+            { label: '6s',     t: Math.pow(2, 2.5), mech: false },
+            { label: '8s',     t: 8,     mech: false },
+            { label: '11s',    t: Math.pow(2, 3.5), mech: false },
+            { label: '15s',    t: 16,    mech: false },
+            { label: '22s',    t: Math.pow(2, 4.5), mech: false },
+            { label: '30s',    t: 32,    mech: false },
+            { label: '45s',    t: Math.pow(2, 5.5), mech: false },
+            { label: '60s',    t: 64,    mech: false }
+        ];
+
+        const SHUTTER_THIRD = [
+            { label: '1/500s', t: 1/512, mech: true },
+            { label: '1/400s', t: Math.pow(2, -8.6667), mech: false },
+            { label: '1/320s', t: Math.pow(2, -8.3333), mech: false },
+            { label: '1/250s', t: 1/256, mech: true },
+            { label: '1/200s', t: Math.pow(2, -7.6667), mech: false },
+            { label: '1/160s', t: Math.pow(2, -7.3333), mech: false },
+            { label: '1/125s', t: 1/128, mech: true },
+            { label: '1/100s', t: Math.pow(2, -6.6667), mech: false },
+            { label: '1/80s',  t: Math.pow(2, -6.3333), mech: false },
+            { label: '1/60s',  t: 1/64,  mech: true },
+            { label: '1/50s',  t: Math.pow(2, -5.6667), mech: false },
+            { label: '1/40s',  t: Math.pow(2, -5.3333), mech: false },
+            { label: '1/30s',  t: 1/32,  mech: true },
+            { label: '1/25s',  t: Math.pow(2, -4.6667), mech: false },
+            { label: '1/20s',  t: Math.pow(2, -4.3333), mech: false },
+            { label: '1/15s',  t: 1/16,  mech: true },
+            { label: '1/13s',  t: Math.pow(2, -3.6667), mech: false },
+            { label: '1/10s',  t: Math.pow(2, -3.3333), mech: false },
+            { label: '1/8s',   t: 1/8,   mech: true },
+            { label: '1/6s',   t: Math.pow(2, -2.6667), mech: false },
+            { label: '1/5s',   t: Math.pow(2, -2.3333), mech: false },
+            { label: '1/4s',   t: 1/4,   mech: true },
+            { label: '0.3s',   t: Math.pow(2, -1.6667), mech: false },
+            { label: '0.4s',   t: Math.pow(2, -1.3333), mech: false },
+            { label: '1/2s',   t: 1/2,   mech: true },
+            { label: '0.6s',   t: Math.pow(2, -0.6667), mech: false },
+            { label: '0.8s',   t: Math.pow(2, -0.3333), mech: false },
+            { label: '1s',     t: 1,     mech: true },
+            { label: '1.3s',   t: Math.pow(2, 0.3333), mech: false },
+            { label: '1.6s',   t: Math.pow(2, 0.6667), mech: false },
+            { label: '2s',     t: 2,     mech: false },
+            { label: '2.5s',   t: Math.pow(2, 1.3333), mech: false },
+            { label: '3.2s',   t: Math.pow(2, 1.6667), mech: false },
+            { label: '4s',     t: 4,     mech: false },
+            { label: '5s',     t: Math.pow(2, 2.3333), mech: false },
+            { label: '6s',     t: Math.pow(2, 2.6667), mech: false },
+            { label: '8s',     t: 8,     mech: false },
+            { label: '10s',    t: Math.pow(2, 3.3333), mech: false },
+            { label: '13s',    t: Math.pow(2, 3.6667), mech: false },
+            { label: '15s',    t: 16,    mech: false },
+            { label: '20s',    t: Math.pow(2, 4.3333), mech: false },
+            { label: '25s',    t: Math.pow(2, 4.6667), mech: false },
+            { label: '30s',    t: 32,    mech: false },
+            { label: '40s',    t: Math.pow(2, 5.3333), mech: false },
+            { label: '50s',    t: Math.pow(2, 5.6667), mech: false },
+            { label: '60s',    t: 64,    mech: false }
+        ];
+
+        // Phase One P45+ Digital Back supported ISO values (Base ISO 50 up to ISO 800)
+        const ISO_VALUES = [50, 100, 200, 400, 800];
+
+        // --- 2. Application State ---
+        const state = {
+            viewMode: 'auto',         // 'auto', 'mobile', or 'desktop'
+            step: 1,                  // 1, 0.5, or 0.3333
+            apertureLabel: 'f/8',
+            apertureN: 8,
+            shutterLabel: '1/60s',
+            shutterT: 1/64,
+            iso: 50,                  // Default Base ISO 50 for Phase One P45+
+            lccBoostEV: 2.0,          // Default +2.0 EV for standard white LCC card
+            currentLccTargetSeconds: 0.0625
+        };
+
+        // Timer state for B-Bulb exposure
+        let timerInterval = null;
+        let timerRemaining = 0;
+        let timerTotal = 0;
+        let isTimerRunning = false;
+
+        // --- 3. DOM Elements ---
+        const apertureGrid = document.getElementById('apertureGrid');
+        const shutterGrid = document.getElementById('shutterGrid');
+        const isoGrid = document.getElementById('isoGrid');
+        const lccSlider = document.getElementById('lccSlider');
+
+        // --- 4. Helper Functions ---
+
+        function getActiveShutterList() {
+            return state.step === 1 ? SHUTTER_FULL : (state.step === 0.5 ? SHUTTER_HALF : SHUTTER_THIRD);
+        }
+
+        function formatExactTime(seconds) {
+            if (seconds < 0.45) {
+                const denom = Math.round(1 / seconds);
+                return `1/${denom}s (${seconds.toFixed(3)}s)`;
+            } else if (seconds < 10) {
+                return `${seconds.toFixed(2)}s`;
+            } else {
+                return `${seconds.toFixed(1)}s`;
+            }
+        }
+
+        function findNearestShutter(targetSeconds) {
+            const list = getActiveShutterList();
+            let closest = list[0];
+            let minDiff = Infinity;
+
+            for (const item of list) {
+                const stopDiff = Math.abs(Math.log2(targetSeconds) - Math.log2(item.t));
+                if (stopDiff < minDiff) {
+                    minDiff = stopDiff;
+                    closest = item;
+                }
+            }
+
+            const signedEvDiff = Math.log2(closest.t / targetSeconds);
+            return { item: closest, evDiff: signedEvDiff };
+        }
+
+        /**
+         * Play a gentle Web Audio API beep when B-Bulb timer finishes (no external audio URLs)
+         */
+        function playTimerDoneBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (e) {
+                // Ignore audio context restrictions if blocked
+            }
+            if (navigator.vibrate) {
+                navigator.vibrate([150, 80, 150]);
+            }
+        }
+
+        // --- 5. Dual-Mode View Switcher Logic (Desktop vs Mobile Handset) ---
+
+        function applyViewMode(mode) {
+            state.viewMode = mode;
+            const container = document.getElementById('appLayoutContainer');
+            const mainGrid = document.getElementById('mainGrid');
+            const leftCol = document.getElementById('leftColumn');
+            const rightCol = document.getElementById('rightColumn');
+            const stickyBar = document.getElementById('stickyMobileBar');
+
+            // Control grids (hidden on mobile for pure +/- stepper ergonomics, visible on desktop)
+            const grids = [
+                document.getElementById('apertureGrid'),
+                document.getElementById('shutterGrid'),
+                document.getElementById('isoGrid')
+            ];
+            const headerRows = [
+                document.getElementById('apertureHeaderRow'),
+                document.getElementById('shutterHeaderRow'),
+                document.getElementById('isoHeaderRow')
+            ];
+            const stepButtons = [
+                document.getElementById('aperturePrevBtn'),
+                document.getElementById('apertureNextBtn'),
+                document.getElementById('shutterPrevBtn'),
+                document.getElementById('shutterNextBtn'),
+                document.getElementById('isoPrevBtn'),
+                document.getElementById('isoNextBtn')
+            ];
+
+            // Update button active states
+            document.querySelectorAll('.view-mode-btn').forEach(btn => {
+                if (btn.dataset.view === mode) {
+                    btn.className = 'view-mode-btn min-h-[34px] px-2 sm:px-2.5 py-1 rounded-lg font-medium transition bg-hassel-orange text-black font-bold shadow flex items-center space-x-1';
+                } else {
+                    btn.className = 'view-mode-btn min-h-[34px] px-2 sm:px-2.5 py-1 rounded-lg font-medium transition text-gray-400 hover:text-white flex items-center space-x-1';
+                }
+            });
+
+            if (mode === 'mobile') {
+                // Force single-column compact mobile handset layout: hide grids, enlarge +/- stepper buttons
+                container.className = 'max-w-md w-full mx-auto px-3 py-4 flex-grow transition-all duration-200';
+                mainGrid.className = 'grid grid-cols-1 gap-4 items-start';
+                leftCol.className = 'space-y-4';
+                rightCol.className = 'space-y-4';
+                stickyBar.className = 'fixed bottom-0 inset-x-0 z-40 bg-hassel-card/95 backdrop-blur-md border-t-2 border-hassel-orange px-3 py-2.5 shadow-2xl block';
+                document.body.classList.add('pb-24');
+
+                grids.forEach(g => {
+                    g.classList.add('hidden');
+                    g.classList.remove('grid', 'lg:grid');
+                });
+                headerRows.forEach(row => {
+                    row.className = 'flex justify-between items-center bg-hassel-black/60 border border-hassel-border rounded-xl p-2.5';
+                });
+                stepButtons.forEach(btn => {
+                    btn.className = 'w-12 h-12 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-xl font-bold flex items-center justify-center active:scale-95 transition shadow';
+                });
+            } else if (mode === 'desktop') {
+                // Force wide 2-column workstation layout: show full button grids + +/- steppers
+                container.className = 'max-w-6xl w-full mx-auto px-5 py-6 flex-grow transition-all duration-200';
+                mainGrid.className = 'grid grid-cols-1 md:grid-cols-12 gap-6 items-start';
+                leftCol.className = 'md:col-span-7 space-y-5';
+                rightCol.className = 'md:col-span-5 space-y-5 md:sticky md:top-20';
+                stickyBar.className = 'hidden';
+                document.body.classList.remove('pb-24');
+
+                grids.forEach(g => {
+                    g.classList.remove('hidden', 'lg:grid');
+                    g.classList.add('grid');
+                });
+                headerRows.forEach(row => {
+                    row.className = 'flex justify-between items-center mb-2.5';
+                });
+                stepButtons.forEach(btn => {
+                    btn.className = 'w-11 h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-lg font-bold flex items-center justify-center active:scale-95 transition';
+                });
+            } else {
+                // Auto responsive mode: pure +/- steppers on mobile (<lg), full grids + steppers on desktop (>=lg)
+                container.className = 'max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 flex-grow transition-all duration-200';
+                mainGrid.className = 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start';
+                leftCol.className = 'lg:col-span-7 space-y-5';
+                rightCol.className = 'lg:col-span-5 space-y-5 lg:sticky lg:top-20';
+                stickyBar.className = 'fixed bottom-0 inset-x-0 z-40 bg-hassel-card/95 backdrop-blur-md border-t-2 border-hassel-orange px-3 py-2.5 shadow-2xl lg:hidden';
+                document.body.classList.add('pb-24', 'lg:pb-6');
+
+                grids.forEach(g => {
+                    g.classList.remove('grid');
+                    g.classList.add('hidden', 'lg:grid');
+                });
+                headerRows.forEach(row => {
+                    row.className = 'flex justify-between items-center bg-hassel-black/60 lg:bg-transparent border border-hassel-border lg:border-0 rounded-xl lg:rounded-none p-2.5 lg:p-0 lg:mb-2.5';
+                });
+                stepButtons.forEach(btn => {
+                    btn.className = 'w-12 h-12 lg:w-11 lg:h-11 rounded-xl bg-hassel-surface hover:bg-hassel-border border border-hassel-border text-white font-mono text-xl lg:text-lg font-bold flex items-center justify-center active:scale-95 transition shadow lg:shadow-none';
+                });
+            }
+        }
+
+        // --- 6. Render Controls ---
+
+        function renderApertures() {
+            const list = APERTURE_DATA[state.step];
+            apertureGrid.innerHTML = '';
+
+            list.forEach(item => {
+                const isSelected = item.label === state.apertureLabel;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `min-h-[44px] py-2 px-2 rounded-xl font-mono text-sm font-semibold border transition active:scale-95 ${
+                    isSelected
+                        ? 'bg-hassel-orange text-black border-hassel-orange shadow-md font-bold'
+                        : 'bg-hassel-surface text-gray-200 border-hassel-border hover:border-gray-500'
+                }`;
+                btn.textContent = item.label;
+                btn.addEventListener('click', () => {
+                    state.apertureLabel = item.label;
+                    state.apertureN = item.n;
+                    renderApertures();
+                    calculateAndUpdate();
+                });
+                apertureGrid.appendChild(btn);
+            });
+        }
+
+        function renderShutters() {
+            const list = getActiveShutterList();
+            shutterGrid.innerHTML = '';
+
+            list.forEach(item => {
+                const isSelected = item.label === state.shutterLabel;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `min-h-[44px] py-2 px-1.5 rounded-xl font-mono text-xs sm:text-sm font-medium border transition active:scale-95 relative ${
+                    isSelected
+                        ? 'bg-hassel-orange text-black border-hassel-orange shadow-md font-bold'
+                        : 'bg-hassel-surface text-gray-200 border-hassel-border hover:border-gray-500'
+                }`;
+                btn.textContent = item.label;
+
+                if (item.mech && !isSelected) {
+                    const dot = document.createElement('span');
+                    dot.className = 'absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-hassel-chrome/60';
+                    dot.title = '903 SWC 鏡身機械快門檔位';
+                    btn.appendChild(dot);
+                }
+
+                btn.addEventListener('click', () => {
+                    state.shutterLabel = item.label;
+                    state.shutterT = item.t;
+                    renderShutters();
+                    calculateAndUpdate();
+                });
+                shutterGrid.appendChild(btn);
+            });
+        }
+
+        function renderISOs() {
+            isoGrid.innerHTML = '';
+            ISO_VALUES.forEach(isoVal => {
+                const isSelected = isoVal === state.iso;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `min-h-[44px] py-2 px-1 rounded-xl font-mono text-xs sm:text-sm font-medium border transition active:scale-95 relative ${
+                    isSelected
+                        ? 'bg-white text-black border-white font-bold shadow'
+                        : 'bg-hassel-surface text-gray-300 border-hassel-border hover:border-gray-500'
+                }`;
+                btn.textContent = isoVal;
+                if (isoVal === 50 && !isSelected) {
+                    const baseTag = document.createElement('span');
+                    baseTag.className = 'block text-[9px] text-hassel-orange leading-none mt-0.5';
+                    baseTag.textContent = 'BASE';
+                    btn.appendChild(baseTag);
+                }
+                btn.addEventListener('click', () => {
+                    state.iso = isoVal;
+                    renderISOs();
+                    calculateAndUpdate();
+                });
+                isoGrid.appendChild(btn);
+            });
+        }
+
+        // --- 7. Core EV & LCC Calculation Engine ---
+
+        function stopBulbTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            isTimerRunning = false;
+            const startBtn = document.getElementById('startTimerBtn');
+            startBtn.textContent = '啟動倒數計時';
+            startBtn.className = 'min-h-[44px] rounded-xl bg-hassel-orange hover:bg-orange-500 text-black font-bold text-xs sm:text-sm transition active:scale-95';
+        }
+
+        function resetBulbTimerDisplay(seconds) {
+            stopBulbTimer();
+            timerTotal = seconds;
+            timerRemaining = seconds;
+            document.getElementById('timerReadout').textContent = `${seconds.toFixed(1)}s`;
+            document.getElementById('timerProgressBar').style.width = '100%';
+        }
+
+        function calculateAndUpdate() {
+            // Update Top Badges
+            document.getElementById('selectedApertureBadge').textContent = state.apertureLabel;
+            document.getElementById('selectedShutterBadge').textContent = state.shutterLabel;
+            document.getElementById('selectedIsoBadge').textContent = state.iso === 50 ? 'ISO 50 (BASE)' : `ISO ${state.iso}`;
+
+            // Update shutter sub-label to indicate mechanical leaf shutter vs Bulb
+            const currentShutterObj = getActiveShutterList().find(s => s.label === state.shutterLabel);
+            const shutterSubLabel = document.getElementById('shutterSubLabel');
+            if (currentShutterObj) {
+                shutterSubLabel.textContent = currentShutterObj.t <= 1.0
+                    ? (currentShutterObj.mech ? 'Prontor-CF 鏡間機械檔位' : 'Prontor-CF 微調檔位')
+                    : '超過 1s 需轉 B 門快門線';
+            }
+
+            // 1. Standard EV at ISO 100: EV100 = log2(N^2 / t)
+            const ev100 = Math.log2((state.apertureN * state.apertureN) / state.shutterT);
+
+            // 2. EV at Selected ISO
+            const isoOffset = Math.log2(state.iso / 100);
+            const evCurrent = ev100 + isoOffset;
+
+            document.getElementById('evCurrentDisplay').textContent = evCurrent.toFixed(1);
+            document.getElementById('ev100Display').textContent = ev100.toFixed(1);
+
+            const roundedEvScale = Math.round(evCurrent);
+            document.getElementById('hasselScaleNote').textContent = `EV ${roundedEvScale}`;
+
+            // 3. LCC Compensation Calculation
+            const boost = state.lccBoostEV;
+            const multiplier = Math.pow(2, boost);
+            const exactLccSeconds = state.shutterT * multiplier;
+            const targetEv = evCurrent - boost;
+            state.currentLccTargetSeconds = exactLccSeconds;
+
+            document.getElementById('lccOffsetBadge').textContent = `+${boost.toFixed(1)} EV`;
+            document.getElementById('sliderValueText').textContent = `+${boost.toFixed(1)} EV (${multiplier.toFixed(1)}× 進光量)`;
+            document.getElementById('newTargetEvBadge').textContent = `LCC 目標 EV: ${targetEv.toFixed(1)}`;
+
+            // 4. Find Nearest Shutter Speed & Display Output
+            const { item: nearestShutter, evDiff } = findNearestShutter(exactLccSeconds);
+
+            document.getElementById('outAperture').textContent = state.apertureLabel;
+            document.getElementById('outNearestShutter').textContent = nearestShutter.label;
+            document.getElementById('outExactShutter').textContent = formatExactTime(exactLccSeconds);
+
+            // Update Mobile Sticky Bottom Bar
+            document.getElementById('mobileBarEv').textContent = `EV ${evCurrent.toFixed(1)}`;
+            document.getElementById('mobileBarBoost').textContent = `+${boost.toFixed(1)} EV`;
+            document.getElementById('mobileBarAperture').textContent = state.apertureLabel;
+            document.getElementById('mobileBarShutter').textContent = nearestShutter.label;
+
+            // Indicate whether shutter is native mechanical leaf shutter (<= 1s) or Bulb/ES (> 1s)
+            const shutterTypeEl = document.getElementById('outShutterType');
+            const bulbWarningBox = document.getElementById('bulbWarningBox');
+            const bulbWarningText = document.getElementById('bulbWarningText');
+
+            if (nearestShutter.t <= 1.0) {
+                shutterTypeEl.textContent = nearestShutter.mech ? '鏡間機械快門' : '微調近似檔位';
+                shutterTypeEl.className = 'block sm:inline sm:ml-2 mt-1 sm:mt-0 text-xs text-emerald-400';
+                bulbWarningBox.classList.add('hidden');
+                stopBulbTimer();
+            } else {
+                shutterTypeEl.textContent = 'B 門 + 快門線 (P45+)';
+                shutterTypeEl.className = 'block sm:inline sm:ml-2 mt-1 sm:mt-0 text-xs text-amber-400';
+                bulbWarningBox.classList.remove('hidden');
+                bulbWarningText.innerHTML = `曝光時間為 <strong>${nearestShutter.label}</strong>（慢於鏡身 1s 上限），請將 903 SWC 鏡頭快門轉至 <strong>B 門</strong> 並使用快門線配合下方計時器曝光。`;
+                resetBulbTimerDisplay(Math.round(exactLccSeconds * 10) / 10);
+            }
+
+            // Show EV deviation badge
+            const deltaBadge = document.getElementById('shutterDeltaBadge');
+            if (Math.abs(evDiff) < 0.05) {
+                deltaBadge.textContent = '精準匹配 (0.0 EV)';
+                deltaBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            } else {
+                const sign = evDiff > 0 ? '+' : '';
+                deltaBadge.textContent = `檔位誤差 ${sign}${evDiff.toFixed(2)} EV`;
+                deltaBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            }
+        }
+
+        // --- 8. Event Listeners ---
+
+        // View Mode Switcher Buttons
+        document.querySelectorAll('.view-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyViewMode(btn.dataset.view);
+            });
+        });
+
+        // Glove-Friendly +/- Aperture Buttons
+        document.getElementById('aperturePrevBtn').addEventListener('click', () => {
+            const list = APERTURE_DATA[state.step];
+            const idx = list.findIndex(item => item.label === state.apertureLabel);
+            if (idx > 0) {
+                state.apertureLabel = list[idx - 1].label;
+                state.apertureN = list[idx - 1].n;
+                renderApertures();
+                calculateAndUpdate();
+            }
+        });
+
+        document.getElementById('apertureNextBtn').addEventListener('click', () => {
+            const list = APERTURE_DATA[state.step];
+            const idx = list.findIndex(item => item.label === state.apertureLabel);
+            if (idx !== -1 && idx < list.length - 1) {
+                state.apertureLabel = list[idx + 1].label;
+                state.apertureN = list[idx + 1].n;
+                renderApertures();
+                calculateAndUpdate();
+            }
+        });
+
+        // Glove-Friendly +/- Shutter Buttons
+        document.getElementById('shutterPrevBtn').addEventListener('click', () => {
+            const list = getActiveShutterList();
+            const idx = list.findIndex(item => item.label === state.shutterLabel);
+            if (idx > 0) {
+                state.shutterLabel = list[idx - 1].label;
+                state.shutterT = list[idx - 1].t;
+                renderShutters();
+                calculateAndUpdate();
+            }
+        });
+
+        document.getElementById('shutterNextBtn').addEventListener('click', () => {
+            const list = getActiveShutterList();
+            const idx = list.findIndex(item => item.label === state.shutterLabel);
+            if (idx !== -1 && idx < list.length - 1) {
+                state.shutterLabel = list[idx + 1].label;
+                state.shutterT = list[idx + 1].t;
+                renderShutters();
+                calculateAndUpdate();
+            }
+        });
+
+        // Glove-Friendly +/- ISO Buttons (Phase One P45+ ISO 50–800)
+        document.getElementById('isoPrevBtn').addEventListener('click', () => {
+            const idx = ISO_VALUES.indexOf(state.iso);
+            if (idx > 0) {
+                state.iso = ISO_VALUES[idx - 1];
+                renderISOs();
+                calculateAndUpdate();
+            }
+        });
+
+        document.getElementById('isoNextBtn').addEventListener('click', () => {
+            const idx = ISO_VALUES.indexOf(state.iso);
+            if (idx !== -1 && idx < ISO_VALUES.length - 1) {
+                state.iso = ISO_VALUES[idx + 1];
+                renderISOs();
+                calculateAndUpdate();
+            }
+        });
+
+        // Step Increment Toggle (Full / 1/2 / 1/3 Stop)
+        document.querySelectorAll('.step-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.step = parseFloat(btn.dataset.step);
+                document.querySelectorAll('.step-btn').forEach(b => {
+                    b.className = b === btn
+                        ? 'step-btn min-h-[36px] px-2.5 py-1 rounded-lg font-medium transition bg-hassel-surface text-white shadow'
+                        : 'step-btn min-h-[36px] px-2.5 py-1 rounded-lg font-medium transition text-gray-400 hover:text-white';
+                });
+
+                // Snap aperture & shutter to valid entries in the new step list
+                const apList = APERTURE_DATA[state.step];
+                const closestAp = apList.reduce((prev, curr) =>
+                    Math.abs(curr.n - state.apertureN) < Math.abs(prev.n - state.apertureN) ? curr : prev
+                );
+                state.apertureLabel = closestAp.label;
+                state.apertureN = closestAp.n;
+
+                const shList = getActiveShutterList();
+                const closestSh = shList.reduce((prev, curr) =>
+                    Math.abs(Math.log2(curr.t) - Math.log2(state.shutterT)) < Math.abs(Math.log2(prev.t) - Math.log2(state.shutterT)) ? curr : prev
+                );
+                state.shutterLabel = closestSh.label;
+                state.shutterT = closestSh.t;
+
+                renderApertures();
+                renderShutters();
+                calculateAndUpdate();
+            });
+        });
+
+        // LCC Preset Buttons & Custom Slider
+        function updatePresetButtonStyles(activeVal) {
+            document.querySelectorAll('.lcc-preset-btn').forEach(btn => {
+                const val = parseFloat(btn.dataset.lcc);
+                const titleEl = btn.querySelector('.font-mono');
+                if (Math.abs(val - activeVal) < 0.05) {
+                    btn.className = 'lcc-preset-btn min-h-[52px] p-2.5 rounded-xl border-2 border-hassel-orange bg-hassel-orange/10 text-left transition active:scale-95';
+                    if (titleEl) titleEl.className = 'font-mono text-sm font-bold text-hassel-orange';
+                } else {
+                    btn.className = 'lcc-preset-btn min-h-[52px] p-2.5 rounded-xl border border-hassel-border bg-hassel-surface text-left transition hover:border-gray-500 active:scale-95';
+                    if (titleEl) titleEl.className = 'font-mono text-sm font-bold text-white';
+                }
+            });
+        }
+
+        document.querySelectorAll('.lcc-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = parseFloat(btn.dataset.lcc);
+                state.lccBoostEV = val;
+                lccSlider.value = val;
+                updatePresetButtonStyles(val);
+                calculateAndUpdate();
+            });
+        });
+
+        lccSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            state.lccBoostEV = val;
+            updatePresetButtonStyles(val);
+            calculateAndUpdate();
+        });
+
+        // B-Bulb Countdown Timer Controls
+        document.getElementById('startTimerBtn').addEventListener('click', () => {
+            const startBtn = document.getElementById('startTimerBtn');
+            if (isTimerRunning) {
+                stopBulbTimer();
+                return;
+            }
+
+            if (timerRemaining <= 0.05) {
+                timerRemaining = timerTotal;
+            }
+
+            isTimerRunning = true;
+            startBtn.textContent = '暫停計時';
+            startBtn.className = 'min-h-[44px] rounded-xl bg-hassel-red hover:bg-red-600 text-white font-bold text-xs sm:text-sm transition active:scale-95';
+
+            const tickMs = 50;
+            timerInterval = setInterval(() => {
+                timerRemaining = Math.max(0, timerRemaining - tickMs / 1000);
+                document.getElementById('timerReadout').textContent = `${timerRemaining.toFixed(1)}s`;
+                const pct = timerTotal > 0 ? (timerRemaining / timerTotal) * 100 : 0;
+                document.getElementById('timerProgressBar').style.width = `${pct}%`;
+
+                if (timerRemaining <= 0) {
+                    stopBulbTimer();
+                    playTimerDoneBeep();
+                    showToast('B 門曝光倒數完成！請釋放快門線');
+                }
+            }, tickMs);
+        });
+
+        document.getElementById('resetTimerBtn').addEventListener('click', () => {
+            resetBulbTimerDisplay(Math.round(state.currentLccTargetSeconds * 10) / 10);
+        });
+
+        // Mobile Sticky Bottom Bar Scroll Button & Collapsible Checklist Toggle
+        document.getElementById('scrollToResultBtn').addEventListener('click', () => {
+            document.getElementById('lccResultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        document.getElementById('toggleChecklistBtn').addEventListener('click', () => {
+            const content = document.getElementById('checklistContent');
+            const chevron = document.getElementById('checklistChevron');
+            content.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        });
+
+        // Reset Button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            state.step = 1;
+            state.apertureLabel = 'f/8';
+            state.apertureN = 8;
+            state.shutterLabel = '1/60s';
+            state.shutterT = 1/64;
+            state.iso = 50;
+            state.lccBoostEV = 2.0;
+            lccSlider.value = 2.0;
+
+            document.querySelectorAll('.step-btn').forEach((b, idx) => {
+                b.className = idx === 0
+                    ? 'step-btn min-h-[36px] px-2.5 py-1 rounded-lg font-medium transition bg-hassel-surface text-white shadow'
+                    : 'step-btn min-h-[36px] px-2.5 py-1 rounded-lg font-medium transition text-gray-400 hover:text-white';
+            });
+
+            updatePresetButtonStyles(2.0);
+            renderApertures();
+            renderShutters();
+            renderISOs();
+            calculateAndUpdate();
+            showToast('已重設為 P45+ 預設值 (f/8, 1/60s, ISO 50, +2.0 EV)');
+        });
+
+        // Copy Summary to Clipboard
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        document.getElementById('copySummaryBtn').addEventListener('click', () => {
+            const evText = document.getElementById('evCurrentDisplay').textContent;
+            const nearestShutter = document.getElementById('outNearestShutter').textContent;
+            const exactShutter = document.getElementById('outExactShutter').textContent;
+
+            const summary = `[Hasselblad 903 SWC + Phase One P45+ 拍攝紀錄]
+實拍參數: ${state.apertureLabel} | ${state.shutterLabel} | ISO ${state.iso} (EV ${evText})
+LCC 補償: +${state.lccBoostEV.toFixed(1)} EV
+LCC 參考張設定: ${state.apertureLabel} | 建議快門 ${nearestShutter} (理論值 ${exactShutter})`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = summary;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製 LCC 拍攝參數到剪貼簿');
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字');
+            }
+            document.body.removeChild(tempTextarea);
+        });
+
+        // --- 9. Initialize App ---
+        window.addEventListener('DOMContentLoaded', () => {
+            applyViewMode('auto');
+            renderApertures();
+            renderShutters();
+            renderISOs();
+            calculateAndUpdate();
+        });
+    </script>
+</body>
+</html>
