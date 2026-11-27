@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="dark">
+<html lang="zh-HK" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 防止搜尋引擎索引此網頁 -->
+    <meta name="robots" content="noindex, nofollow">
+    <!-- 內容安全政策 (Content Security Policy) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self';">
     <meta name="theme-color" content="#121212">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -399,23 +403,23 @@
                     </button>
                     <div id="checklistContent" class="hidden px-4 pb-4 pt-2 border-t border-hassel-border text-xs text-gray-300 space-y-2.5 leading-relaxed">
                         <div class="flex items-start space-x-2">
-                        <span class="font-mono text-hassel-orange font-bold">01.</span>
-                        <p><strong class="text-white">鎖定光圈與對焦環（P45+ 49.1×36.8mm 大片幅）：</strong>P45+ 感應器面積接近完整 645 畫幅，Biogon 38mm f/4.5 在邊角會產生明顯色彩串擾（Color Cast）與邊角失光，LCC 必須與實拍採用完全相同的光圈與對焦距離。</p>
+                            <span class="font-mono text-hassel-orange font-bold">01.</span>
+                            <p><strong class="text-white">鎖定光圈與對焦環（P45+ 49.1×36.8mm 大片幅）：</strong>P45+ 感應器面積接近完整 645 畫幅，Biogon 38mm f/4.5 在邊角會產生明顯色彩串擾（Color Cast）與邊角失光，LCC 必須與實拍採用完全相同的光圈與對焦距離。</p>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="font-mono text-hassel-orange font-bold">02.</span>
+                            <p><strong class="text-white">平貼 LCC 白板並避免陰影：</strong>將 Phase One 乳白色校準板緊貼 B60 濾鏡環或遮光罩前端，確保手指或三腳架陰影不會落入畫面範圍。</p>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="font-mono text-hassel-orange font-bold">03.</span>
+                            <p><strong class="text-white">P45+ 長曝光與 1s 機械快門上限：</strong>903 SWC 鏡身最慢機械快門為 <span class="font-mono text-hassel-amber">1s</span>；慢於 1 秒需將鏡身轉至 <span class="font-mono text-hassel-amber">B 門</span> 配合快門線計時（P45+ 支援長達 1 小時長曝，無電子快門模式）。</p>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="font-mono text-hassel-orange font-bold">04.</span>
+                            <p><strong class="text-white">檢查 P45+ 機背直方圖：</strong>拍攝 LCC 後放大檢視，確認波峰落在直方圖右半邊（約 75%–85% 亮度），且 R/G/B 三色均無高光溢出裁切。</p>
+                        </div>
                     </div>
-                    <div class="flex items-start space-x-2">
-                        <span class="font-mono text-hassel-orange font-bold">02.</span>
-                        <p><strong class="text-white">平貼 LCC 白板並避免陰影：</strong>將 Phase One 乳白色校準板緊貼 B60 濾鏡環或遮光罩前端，確保手指或三腳架陰影不會落入畫面範圍。</p>
-                    </div>
-                    <div class="flex items-start space-x-2">
-                        <span class="font-mono text-hassel-orange font-bold">03.</span>
-                        <p><strong class="text-white">P45+ 長曝光與 1s 機械快門上限：</strong>903 SWC 鏡身最慢機械快門為 <span class="font-mono text-hassel-amber">1s</span>；慢於 1 秒需將鏡身轉至 <span class="font-mono text-hassel-amber">B 門</span> 配合快門線計時（P45+ 支援長達 1 小時長曝，無電子快門模式）。</p>
-                    </div>
-                    <div class="flex items-start space-x-2">
-                        <span class="font-mono text-hassel-orange font-bold">04.</span>
-                        <p><strong class="text-white">檢查 P45+ 機背直方圖：</strong>拍攝 LCC 後放大檢視，確認波峰落在直方圖右半邊（約 75%–85% 亮度），且 R/G/B 三色均無高光溢出裁切。</p>
-                    </div>
-                </div>
-            </section>
+                </section>
 
             </div>
         </div>
@@ -968,7 +972,19 @@
                 shutterTypeEl.textContent = 'B 門 + 快門線 (P45+)';
                 shutterTypeEl.className = 'block sm:inline sm:ml-2 mt-1 sm:mt-0 text-xs text-amber-400';
                 bulbWarningBox.classList.remove('hidden');
-                bulbWarningText.innerHTML = `曝光時間為 <strong>${nearestShutter.label}</strong>（慢於鏡身 1s 上限），請將 903 SWC 鏡頭快門轉至 <strong>B 門</strong> 並使用快門線配合下方計時器曝光。`;
+
+                // Safely populate bulbWarningText using DOM API instead of innerHTML
+                bulbWarningText.textContent = '';
+                bulbWarningText.appendChild(document.createTextNode('曝光時間為 '));
+                const strongShutter = document.createElement('strong');
+                strongShutter.textContent = nearestShutter.label;
+                bulbWarningText.appendChild(strongShutter);
+                bulbWarningText.appendChild(document.createTextNode('（慢於鏡身 1s 上限），請將 903 SWC 鏡頭快門轉至 '));
+                const strongBulb = document.createElement('strong');
+                strongBulb.textContent = 'B 門';
+                bulbWarningText.appendChild(strongBulb);
+                bulbWarningText.appendChild(document.createTextNode(' 並使用快門線配合下方計時器曝光。'));
+
                 resetBulbTimerDisplay(Math.round(exactLccSeconds * 10) / 10);
             }
 
@@ -1193,7 +1209,7 @@
             showToast('已重設為 P45+ 預設值 (f/8, 1/60s, ISO 50, +2.0 EV)');
         });
 
-        // Copy Summary to Clipboard
+        // Copy Summary to Clipboard (Modern Clipboard API with legacy fallback)
         function showToast(message) {
             const toast = document.getElementById('toast');
             toast.textContent = message;
@@ -1201,6 +1217,23 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0');
             }, 2400);
+        }
+
+        function legacyCopyToClipboard(text) {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            tempTextarea.setAttribute('readonly', '');
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                showToast(successful ? '已複製 LCC 拍攝參數到剪貼簿' : '複製失敗，請手動選取文字');
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字');
+            }
+            document.body.removeChild(tempTextarea);
         }
 
         document.getElementById('copySummaryBtn').addEventListener('click', () => {
@@ -1213,17 +1246,13 @@
 LCC 補償: +${state.lccBoostEV.toFixed(1)} EV
 LCC 參考張設定: ${state.apertureLabel} | 建議快門 ${nearestShutter} (理論值 ${exactShutter})`;
 
-            const tempTextarea = document.createElement('textarea');
-            tempTextarea.value = summary;
-            document.body.appendChild(tempTextarea);
-            tempTextarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('已複製 LCC 拍攝參數到剪貼簿');
-            } catch (err) {
-                showToast('複製失敗，請手動選取文字');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(summary)
+                    .then(() => showToast('已複製 LCC 拍攝參數到剪貼簿'))
+                    .catch(() => legacyCopyToClipboard(summary));
+            } else {
+                legacyCopyToClipboard(summary);
             }
-            document.body.removeChild(tempTextarea);
         });
 
         // --- 9. Initialize App ---
